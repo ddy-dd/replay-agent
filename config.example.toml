@@ -1,0 +1,102 @@
+# 复制成 config.toml 再填 api_key：
+#
+#     cp config.example.toml config.toml
+#
+# config.toml **不进版本库**（见 .gitignore），key 只放那一份。
+# 环境变量优先级更高，临时切换用它们，不用改文件：
+#     REPLY_AGENT_LLM_API_KEY / REPLY_AGENT_EMBED_API_KEY / REPLY_AGENT_DB_PATH
+#
+# 读的只有这几张表加一个顶层键：`db_path` / `[llm]` / `[embedding]` / `[wecom]` / `[parser]` / `[amap]`。别的键写了也不读。
+# 文件写错了（不是合法 TOML）会直接报第几行错了，**不会静默当成"没配"**。
+
+db_path = "data/reply_agent.db"
+
+# 大模型：写回复、抽事实、渲染画像都走它。没配 = 所有花钱的入口退 2。
+[llm]
+api_key = ""
+base_url = "https://api.deepseek.com"
+# 新协议（OpenAI Responses API，`POST /responses`）的地址。**留空就自动推**：
+# 把 base_url 末尾的 `/chat/completions` 换成 `/responses`。有的网关两个接口不在
+# 同一路径下（或者要单独开权限），那就把完整地址填这里。
+# 什么时候用它：`protocol = "responses"` 时所有调用都走它。
+base_response_url = ""
+# **走哪套 HTTP 协议**：`chat`（默认，POST /chat/completions）或 `responses`
+# （POST /responses，OpenAI 新协议）。**所有调用一起切** —— 工具循环、抽事实、
+# 渲染画像、读句子全跟着变，业务代码一行不用动。哪天 provider 不再支持
+# /chat/completions，把这一格改成 "responses" 就行（地址留空会自动推）。
+# 环境变量优先级更高：REPLY_AGENT_LLM_PROTOCOL=responses
+protocol = "chat"
+model = "deepseek-chat"
+# 想让"抽事实"或"渲染画像"用别的模型就填这两项，留空则跟上面那个
+extract_model = ""
+compose_model = ""
+timeout = 180
+max_tokens = 4096
+temperature = 0.2
+max_retries = 2
+# 让不让模型"先打草稿再答"（就是那页 reasoning，按输出 token 收费，还跟答案抢
+# max_tokens）。**默认关**：抽事实那一档开着时每次输出 1058 个 token，关掉是 419。
+# 想要模型多想想（复杂判断可能更准）就写 true —— 一个开关管所有调用，不分档。
+thinking = false
+# 每次调用的 prompt / 响应原文要不要一起留（后台管理用）
+log_payload = true
+
+# 嵌入：**另一家、另一个 key、另一笔钱** —— 大模型（DeepSeek）没有嵌入接口。
+# 没配 = 不报错，记忆照用，只是退化成"按时间全塞进 prompt"（见 README「记忆」一节）。
+[embedding]
+api_key = ""
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+model = "text-embedding-v4"
+# **维度决定向量表的 float[N]，建表时写死** —— 改维度必须 DROP TABLE 重建
+dimension = 1024
+timeout = 60
+# 一次请求最多嵌几条（百炼是 10，超了服务端直接报错）
+batch_size = 10
+
+# 企业微信「智能机器人」—— 走 WebSocket 长连接，不用公网 IP、不用加解密。
+# 在后台建好机器人后（智能专区 → 智能机器人 → 创建机器人 → API模式 → 长连接），
+# 把两串东西原样贴进来。没填 = `wecom_cli` 退 2，别的入口不受影响。
+[wecom]
+bot_id = ""
+secret = ""
+# 留空走官方默认地址 wss://openws.work.weixin.qq.com
+ws_url = ""
+
+# **入口那一档模型** —— 跟写回复的 [llm] 分开算账。它一次读全三件事：
+# 这句话走哪条链（回复 / 旅游 / 普通问答）、替谁（「帮我回复，妈，…」里的「妈」）、
+# 重点是什么。用便宜的 OpenAI 兼容服务就行，**三格都填才算配好**。
+# 没配 / 调用失败都会退回死表规则，机器人照样能用（读不出来的句子落 unknown）。
+# **主 Agent 开着（[agent] enabled = true）时这一格不调**：非回复句都由主 Agent
+# 调度，入口判成 travel / memory / unknown 都没人看，只留死规则认「帮我回复」前缀。
+[parser]
+api_key = ""
+base_url = ""
+model = ""
+# **3 秒**：这一档是入口的第一步，慢到的结果直接丢掉、走死表兜底 ——
+# 用户等的是回复，不是等一句话被读懂。也不重试（重试 = 再等一个 3 秒）。
+timeout = 3
+max_tokens = 200
+
+# 高德地图（旅游链排行程用）。去高德开放平台建一个应用，把 Web 服务的 key 填这儿。
+# 没填 = `travel_cli plan` 退 2（不会偷偷用假地图排一份出来；想离线跑就加 --fake-map）。
+# 走的是高德的 MCP 服务（https://mcp.amap.com/mcp，普通 JSON-RPC over HTTP POST）。
+[amap]
+key = ""
+# 下面三个一般不用动
+base_url = "https://mcp.amap.com/mcp"
+timeout = 20
+# 一次 POI 搜索最多给几个结果补详情（坐标/营业时间/票价都要按 id 再问一次）。
+# **它直接乘在调用次数上**：每次搜索 = 1 + detail_limit 次。一天最多用 4 个点，
+# 前 4 个（按离市中心远近排）通常够挑；调大能更全，代价是次数线性涨。
+detail_limit = 4
+
+# 主 Agent（2026-10-24）。**默认关** —— 开了之后"要干活"的三类（旅游 / 查记录 /
+# 说不清）都交给它调度：它自己挑子 Agent（旅游 / 查记忆 / 写回复），可以连调几个。
+# **回复链那条照样直连**（显式「帮我回复 …」走 2 秒预算，不绕主 Agent）。
+# 开了之后**入口路由退成纯规则**：判成 travel / memory / unknown 都没人看，
+# 不再调 [parser] 那一档模型（省一次调用和一次超时，见 router_factory.py）。
+# 关了就是老结构：路由规则一次分到四条链之一。两个结构能并存对照，出问题切回来。
+[agent]
+enabled = false
+# 主 Agent 的轮数：它一轮只挑 1~2 个子 Agent，4 轮够"查 → 排 → 补一句"
+max_turns = 4

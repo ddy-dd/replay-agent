@@ -1,0 +1,25 @@
+# 配置里有 API key，绝不能进版本库（config.example.toml 是模板，那个要进）
+config.toml
+# 老格式，已经不用了；留着这一行只是防手滑
+config.json
+
+# 本地数据：聊天记录 + 画像（含隐私，只在你自己机器上）
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.idea/
+
+# 前端（web/）：依赖、构建产物、tsc 的增量缓存都不进版本库
+web/node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo
+
+# OpenClaw 插件（integrations/）：本地依赖不进版本库
+integrations/**/node_modules/

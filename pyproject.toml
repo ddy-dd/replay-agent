@@ -1,0 +1,10 @@
+[project]
+name = "reply-agent"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    # 企业微信「智能机器人」长连接（`src/interfaces/wecom/bot_service.py` import aibot）
+    "wecom-aibot-python-sdk>=1.0.2",
+    # 向量库（`src/infrastructure/rag/vector_store/sqlite_vec_store.py`）
+    "sqlite-vec>=0.1.9",
+]

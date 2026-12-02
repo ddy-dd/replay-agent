@@ -1,0 +1,16 @@
+{
+  "id": "reply-agent-wechat-bridge",
+  "name": "Reply Agent WeChat Bridge",
+  "description": "Forward Weixin direct messages to the local reply-agent.",
+  "activation": { "onStartup": true },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "repoRoot": {
+        "type": "string",
+        "description": "reply-agent checkout (contains .venv and src/)"
+      }
+    }
+  }
+}

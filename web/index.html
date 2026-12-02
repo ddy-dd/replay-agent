@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- 本机自用的只读页面，不该被搜索引擎或任何爬虫收进去 -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>回复助手 · 后台</title>
+  </head>
+  <!-- data-ds-dark-theme 是 harness 那套 token 切换主题的开关，写在 HTML 上而不是
+       在 js 里加：不然首帧会先按浅色画一遍再跳成深色，闪一下。 -->
+  <body data-ds-dark-theme="">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,951 @@
+/* 页面自己的样式。token 全部来自 ./harness/（那边是照搬的原文），这里只写布局和
+ * 组件，**不写死任何颜色 / 字号** —— 写死一处，将来换主题就漏一处。
+ *
+ * 数值和写法都是照着 harness 的组件抄的，出处逐个标了：
+ *   AppFrame.module.css / SidebarRoot.module.css / ConversationRoot.module.css
+ *   Pill.module.css / Tag.module.css / StateDot.module.css
+ *   DisclosureRow.module.css / Rows.module.css / ToolRow.module.css
+ * 抄的规矩：0.5px 发丝边框、圆角全圆时必须配 corner-shape: round、
+ * 行高用 --dsh-content-font-delta 跟着正文字号走。
+ */
+
+/* ------------------------------------------------------------ 外壳 */
+
+.frame {
+  display: grid;
+  grid-template-rows: 100%;
+  /* 左栏 280 + 内容区。harness 那边列宽可拖（SIDEBAR_DEFAULT = 280），
+   * 这个页面不需要拖，写死。 */
+  grid-template-columns: 280px minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-base);
+}
+
+.sidebarCol {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--dsw-specific-sidebar-fill);
+  border-right: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+.centerCol {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 头部 76px 是从 harness 抄的（那边注释写明：tab 条 38 + pane header 38） */
+.header {
+  flex: none;
+  box-sizing: border-box;
+  min-height: 76px;
+  padding: 10px 28px 0 20px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font: var(--dsw-font-s-strong-14);
+  color: var(--dsw-alias-label-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crumb {
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 12px;
+  corner-shape: round;
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-secondary);
+  text-decoration: none;
+}
+
+.tab:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.tab[aria-current='page'] {
+  background: var(--dsw-alias-markdown-tag);
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.column {
+  /* 正文列居中：屏幕再宽也不让一行字长到读不下去 */
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 28px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ------------------------------------------------------------ 左栏 */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 6px 12px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.brand {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 60px;
+  padding-left: 4px;
+  font: var(--dsw-font-s-strong-14);
+  color: var(--dsw-alias-label-primary);
+}
+
+.brandMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--dsw-alias-state-business-primary);
+  color: var(--dsw-alias-bg-base);
+  font: var(--dsw-font-xxs-strong-12);
+}
+
+.nav {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+/* 导航行 = harness 的 panelRow：36px、圆角 8、内边距 7/8 */
+.navRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 8px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-secondary);
+  text-decoration: none;
+}
+
+.navRow:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.navRow[aria-current='page'] {
+  background: var(--dsw-alias-interactive-bg-active);
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+
+.glyph {
+  flex: none;
+  width: 16px;
+  text-align: center;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.navRow[aria-current='page'] .glyph {
+  color: var(--dsw-alias-state-business-primary);
+}
+
+.groupLabel {
+  flex: none;
+  padding: 8px 8px 4px;
+  font: var(--dsw-font-xxxs-strong-11);
+  color: var(--dsw-alias-label-caption);
+}
+
+/* 联系人行 = harness 的 sessionRow：32px、圆角 8、hover 底色 */
+.contactRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-primary);
+  text-decoration: none;
+}
+
+.contactRow:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.contactRow[aria-current='page'] {
+  background: var(--dsw-alias-interactive-bg-active);
+  font-weight: 500;
+}
+
+.contactRow .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ 基础件 */
+
+/* Pill.module.css：24px 胶囊 */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 12px;
+  corner-shape: round;
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-bg-layer-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.pill:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.pill[aria-current='page'] {
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-button-ghost-active-fill);
+  box-shadow: inset 0 0 0 1px var(--dsw-alias-button-ghost-active-border);
+}
+
+/* Tag.module.css：11px 只读徽标，五种 tone */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  corner-shape: round;
+  padding: 1px 8px;
+  font: var(--dsw-font-xxxs-strong-11);
+  white-space: nowrap;
+}
+
+.tag[data-tone='outline'] {
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.tag[data-tone='info'] {
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent);
+  color: var(--dsw-alias-state-business-primary);
+}
+
+.tag[data-tone='success'] {
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent);
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.tag[data-tone='warning'] {
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.tag[data-tone='danger'] {
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);
+  color: var(--dsw-alias-state-error-primary);
+}
+
+/* StateDot.module.css：10px，外圈 10% 光晕 + 内芯 */
+.dot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.dot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  corner-shape: round;
+  background: currentColor;
+  opacity: 0.1;
+}
+
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  corner-shape: round;
+  background: currentColor;
+}
+
+.dot[data-state='done'] {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.dot[data-state='info'] {
+  color: var(--dsw-alias-state-business-primary);
+}
+
+.dot[data-state='warning'] {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.dot[data-state='error'] {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.dot[data-state='idle'] {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* 卡片：elevation-panel 自带那圈 0.5px 发丝描边（harness 的 elevation 三件套） */
+.card {
+  background: var(--dsw-alias-bg-layer-1);
+  border-radius: 12px;
+  box-shadow: var(--dsw-elevation-panel);
+  padding: 14px 16px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cardHead h2 {
+  margin: 0;
+  font: var(--dsw-font-s-strong-14);
+  color: var(--dsw-alias-label-primary);
+}
+
+.note {
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-tertiary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.empty {
+  padding: 10px 2px;
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.loading {
+  padding: 40px 2px;
+  text-align: center;
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 2px;
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-state-error-primary);
+  white-space: pre-wrap;
+}
+
+.mono {
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dim {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* ------------------------------------------------------------ 流水账行 */
+
+/* 行 = DisclosureRow 的 24px 单行；展开体是它的兄弟（ToolRow 也是这个结构）。
+ * `.runRow` 形状完全一样，区别只有它是整行的链接（每一轮任务都是一条地址）。 */
+.logRow,
+.runRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: calc(26px + var(--dsh-content-font-delta, 0px));
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xs-13);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+}
+
+.logRow:hover,
+.runRow:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.runRow {
+  text-decoration: none;
+}
+
+.leading {
+  flex: none;
+  width: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dsw-alias-label-caption);
+}
+
+.arrow {
+  transition: transform 150ms var(--ds-ease-in-out);
+}
+
+.arrow[data-open='true'] {
+  transform: rotate(90deg);
+}
+
+.logTime {
+  flex: none;
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.logPurpose {
+  flex: none;
+  font-weight: 500;
+}
+
+.logWho {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.logSummary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.logNum {
+  flex: none;
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.logNum.miss {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.logRow[data-failed='true'] .logPurpose {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+/* 展开的原文：ToolRow 的 ioCard（code 底 + 12 圆角 + 发丝描边） */
+.payload {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 8px 22px;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-alias-markdown-code-block);
+  overflow: hidden;
+}
+
+.payloadSection {
+  /* 不限高：这一页就是拿来核对原文的；内层滚动条会把尾部藏起来，等于又截了一次 */
+  padding: 10px 14px;
+}
+
+.payloadLabel {
+  margin: 0 0 4px;
+  font: var(--dsw-font-xxxs-strong-11);
+  color: var(--dsw-alias-label-caption);
+}
+
+/* 认得出的请求体：一份一份消息摆开（换行是真的换行，不再是一串 \n） */
+.payloadParsed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.payloadMeta {
+  font: var(--dsw-font-xxxs-strong-11);
+  color: var(--dsw-alias-label-caption);
+  word-break: break-word;
+}
+
+.payloadMessage {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.payloadRole {
+  font: var(--dsw-font-xxxs-strong-11);
+  color: var(--dsw-alias-label-caption);
+}
+
+/* 要核对字节就看它：整份原文还在，只是折起来 */
+.payloadRaw {
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  padding-top: 8px;
+}
+
+.payloadRaw summary {
+  cursor: pointer;
+  font: var(--dsw-font-xxxs-strong-11);
+  color: var(--dsw-alias-label-caption);
+}
+
+.payloadRaw pre {
+  margin-top: 6px;
+}
+
+.payload pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: var(--dsw-font-markdown-code-block);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.payloadDivider {
+  flex: none;
+  height: 0.5px;
+  background: var(--dsw-alias-border-l2);
+}
+
+/* 认不出的那几种报告：原文贴出来（跟展开体的 pre 一个样子，只是不在卡片里缩进） */
+.raw {
+  margin: 0;
+  padding: 10px 14px;
+  max-height: 420px;
+  overflow: auto;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-alias-markdown-code-block);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: var(--dsw-font-markdown-code-block);
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* ------------------------------------------------------------ 柱状图 */
+
+.days {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 76px;
+}
+
+.day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.bar {
+  width: 100%;
+  max-width: 40px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--dsw-alias-state-business-primary);
+  opacity: 0.85;
+}
+
+.bar[data-zero='true'] {
+  background: var(--dsw-alias-border-l3);
+  opacity: 1;
+}
+
+.cap {
+  font: var(--dsw-font-xxxs-11);
+  color: var(--dsw-alias-label-caption);
+}
+
+/* ------------------------------------------------------------ 筛选表单 */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filters select,
+.filters input[type='text'] {
+  height: 28px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: 8px;
+  background: var(--dsw-alias-markdown-code-block);
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xs-13);
+}
+
+.filters input[type='text'] {
+  min-width: 220px;
+}
+
+.filters input[type='text']::placeholder {
+  color: var(--dsw-alias-label-caption);
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+/* 面型按钮：harness 的 newSession 就是这个形状（38px / 圆角 12 / layer-3 填充） */
+.button,
+.filters button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: 12px;
+  corner-shape: round;
+  background: var(--dsw-alias-button-floating-fill);
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xs-strong-13);
+  cursor: pointer;
+}
+
+.button:hover,
+.filters button:hover {
+  background: var(--dsw-alias-button-floating-hover);
+}
+
+/* ------------------------------------------------------------ 事实 / 条目 */
+
+/* sessionRow 那套：一行里 [状态点] [文本占满] [右侧 meta] */
+.entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  font: var(--dsw-font-s-14);
+}
+
+.entry:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.entry .dot {
+  margin-top: 6px;
+}
+
+.entryText {
+  flex: 1;
+  min-width: 0;
+  color: var(--dsw-alias-label-primary);
+}
+
+.entryMeta {
+  flex: none;
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-label-tertiary);
+  white-space: nowrap;
+}
+
+.entryMeta.mono {
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.link {
+  color: var(--dsw-alias-link);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------ 画像卡 */
+
+.evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 6px 16px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--dsw-alias-markdown-code-block);
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.evidence .k {
+  display: inline-block;
+  min-width: 62px;
+  color: var(--dsw-alias-label-caption);
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 14px;
+  row-gap: 4px;
+  align-items: baseline;
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-primary);
+}
+
+.kv .k {
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-label-caption);
+}
+
+.facet {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-alias-markdown-code-block);
+}
+
+.facetHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-primary);
+}
+
+.line {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-secondary);
+  word-break: break-word;
+}
+
+.line .k {
+  flex: none;
+  width: 44px;
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-label-caption);
+  line-height: 22px;
+}
+
+.line.warn {
+  align-items: center;
+}
+
+.line.warn .tag {
+  flex: none;
+}
+
+/* ------------------------------------------------------------ 版本 diff */
+
+.diff {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: var(--dsw-font-xs-13);
+}
+
+.diffLine {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border-left: 2px solid transparent;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.diffKey {
+  font: var(--dsw-font-xxxs-strong-11);
+  color: var(--dsw-alias-label-caption);
+}
+
+.diffLine[data-kind='changed'] {
+  border-left-color: var(--dsw-alias-state-business-primary);
+}
+
+.diffLine[data-kind='added'] {
+  border-left-color: var(--dsw-alias-state-success-primary);
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.diffLine[data-kind='removed'] {
+  border-left-color: var(--dsw-alias-state-error-primary);
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.diffBefore {
+  color: var(--dsw-alias-label-caption);
+}
+
+.diffAfter {
+  color: var(--dsw-alias-label-primary);
+}
+
+.diffNote {
+  margin-top: 8px;
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* ------------------------------------------------------------ 分析链路 */
+
+.chain {
+  display: flex;
+  flex-direction: column;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 6px 0 6px 2px;
+}
+
+/* 竖线：点在最上面，线从它往下连 —— 一眼看出这是"一条线"不是"一堆条目" */
+.step::before {
+  content: '';
+  position: absolute;
+  left: 6.75px;
+  top: 20px;
+  bottom: -6px;
+  width: 0.5px;
+  background: var(--dsw-alias-border-l3);
+}
+
+.step:last-child::before {
+  display: none;
+}
+
+.step .dot {
+  margin-top: 5px;
+}
+
+.stepBody {
+  min-width: 0;
+  flex: 1;
+}
+
+.stepTop {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-primary);
+}
+
+.stepKind {
+  flex: none;
+  font: var(--dsw-font-xxxs-strong-11);
+  color: var(--dsw-alias-label-caption);
+}
+
+.stepAt {
+  flex: none;
+  margin-left: auto;
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.stepDetail {
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-label-tertiary);
+  word-break: break-word;
+}
+
+/* 分组之间那条 0.5px 分隔（harness 的 ioDivider / slot::before 一个意思） */
+.separator {
+  height: 0.5px;
+  background: var(--dsw-alias-border-l2);
+  margin: 10px 0;
+}

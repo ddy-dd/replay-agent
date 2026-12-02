@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  每周一轮（同步新记录 + 算热度、推进 rag_registry 状态）。**不花钱**。
+  `--apply` 不能少：不加就是 dry run，账本永远停在"谁都还没进"。
+  装法 / 改法 / 怎么看日志 / 怎么停：见同目录的 README.md。
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.reply-agent.weekly</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <!-- 和 daily 同一个道理：2026-10-19 04:00 这一轮也在黑暗唤醒里被睡回去，
+             `wechat-cli sessions --limit 1000` 攒满 120 秒超时。跑完之前不许睡觉。 -->
+        <string>/usr/bin/caffeinate</string>
+        <string>-i</string>
+        <string>-s</string>
+        <string>/Users/you/project/reply-agent/.venv/bin/python</string>
+        <string>-m</string>
+        <string>src.interfaces.cli.rag_cli</string>
+        <string>weekly</string>
+        <string>--apply</string>
+    </array>
+
+    <!-- 必须写：不写的话 `python -m src.xxx` 找不到自己是谁（ModuleNotFoundError） -->
+    <key>WorkingDirectory</key>
+    <string>/Users/you/project/reply-agent</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PYTHONPATH</key>
+        <string>.</string>
+        <!-- launchd 的 PATH 只有 /usr/bin:/bin，找不到 /opt/homebrew/bin/wechat-cli。
+             第一次 kickstart 就是这么炸的（日志里 FileNotFoundError: 'wechat-cli'）。 -->
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+
+    <!-- 周一 04:00。机器睡着错过了，launchd 会在唤醒后补跑（cron 睡过就丢） -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key>
+        <integer>1</integer>
+        <key>Hour</key>
+        <integer>4</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/you/project/reply-agent/data/logs/weekly.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/you/project/reply-agent/data/logs/weekly.log</string>
+</dict>
+</plist>
